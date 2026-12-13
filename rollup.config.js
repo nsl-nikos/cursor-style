@@ -33,7 +33,7 @@ export default [
       commonjs({
         include: /node_modules/, // Convert CommonJS modules in node_modules to ES6
       }),
-      typescript({ tsconfig: "./tsconfig.json" }),
+      typescript({ tsconfig: "./tsconfig.json", inlineSources: true }), // src isnt published, so the sourcemaps carry the code
       terser({ compress: { directives: false } }), // keep "use client"
     ],
   },
