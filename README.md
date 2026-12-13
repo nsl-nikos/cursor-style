@@ -7,6 +7,7 @@
 ![npm version](https://img.shields.io/npm/v/cursor-style)
 ![npm downloads](https://img.shields.io/npm/dm/cursor-style)
 ![license](https://img.shields.io/npm/l/cursor-style)
+![ci](https://github.com/nsl-nikos/cursor-style/actions/workflows/ci.yml/badge.svg)
 
 
 Started as a personal need for a custom cursor. Now it features six unique types, extensive customization options, and maintains smooth 60 FPS performance at only 16 KB.

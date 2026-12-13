@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        react: [18, 19]
+    name: react ${{ matrix.react }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # dev setup is on react 18, swap it for the other versions
+      - if: matrix.react != 18
+        run: npm i --no-save react@${{ matrix.react }} react-dom@${{ matrix.react }}
+      - run: npm run build
+      - run: npm test

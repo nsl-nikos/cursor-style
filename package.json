@@ -30,7 +30,8 @@
   },
   "scripts": {
     "build": "rollup -c --bundleConfigAsCjs",
-    "dev": "rollup -c --bundleConfigAsCjs --watch"
+    "dev": "rollup -c --bundleConfigAsCjs --watch",
+    "test": "vitest run"
   },
   "keywords": [
     "cursor",
@@ -61,13 +62,15 @@
     "@rollup/plugin-typescript": "^11.1.6",
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",
+    "jsdom": "^31.3.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "rollup": "^4.9.6",
     "rollup-plugin-dts": "^6.1.0",
     "rollup-plugin-peer-deps-external": "^2.2.4",
     "tslib": "^2.6.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "react": ">=18",
