@@ -44,3 +44,9 @@ export const hover = (from: Element | null, to: Element | null) => {
     ev("mouseenter", to, from);
   }
 };
+
+// where the loop put an element (reads the px values out of translate)
+export const pos = (el: HTMLElement) => {
+  const [x, y] = (el.style.translate.match(/-?[\d.]+(?:e-?\d+)?px/g) || []).map(parseFloat);
+  return { x: Math.round(x), y: Math.round(y) };
+};

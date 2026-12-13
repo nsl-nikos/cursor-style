@@ -1,7 +1,8 @@
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CustomCursor } from "../src";
-import { cleanup, cursor, hover, mount, move, rect, sleep } from "./helpers";
+import { ease } from "../src/components/features/useCursor";
+import { cleanup, cursor, hover, mount, move, pos, rect, sleep } from "./helpers";
 
 afterEach(() => {
   cleanup();
@@ -51,8 +52,99 @@ describe("all types", () => {
     await sleep(1000); // let the delay settle
 
     renders = 0;
+    const frames = vi.spyOn(window, "requestAnimationFrame");
     await sleep(1000);
     expect(renders).toBe(0);
+    // and the loop stopped
+    expect(frames).not.toHaveBeenCalled();
+  });
+
+  it("no re-renders while the mouse moves", async () => {
+    for (const type of ["one", "two", "three", "four", "five", "six"] as const) {
+      let renders = 0;
+      mount(
+        <React.Profiler id="cursor" onRender={() => renders++}>
+          <CustomCursor type={type} />
+        </React.Profiler>
+      );
+      await sleep(50);
+      move(100, 200);
+      await sleep(50); // first move shows it, thats one render
+
+      renders = 0;
+      for (let x = 100; x <= 400; x += 10) {
+        move(x, 200);
+        await sleep(16);
+      }
+      expect(renders, type).toBe(0);
+      expect(pos(cursor()).x, type).toBeGreaterThan(200);
+      cleanup();
+    }
+  });
+
+  it("follows the mouse", async () => {
+    mount(<CustomCursor type="one" />);
+    await sleep(50);
+    move(100, 100);
+    await sleep(50);
+    move(300, 200);
+    await sleep(800);
+    expect(pos(cursor())).toEqual({ x: 300, y: 200 });
+  });
+
+  it("grows over icons inside links and buttons", async () => {
+    document.body.innerHTML = `<button><span id="icon">i</span></button>`;
+    const icon = document.getElementById("icon")!;
+    mount(<CustomCursor type="one" />);
+    await sleep(50);
+
+    document.elementFromPoint = () => icon;
+    move(200, 200);
+    await sleep(50);
+    expect(cursor().style.scale).toBe("1.9");
+
+    document.elementFromPoint = () => document.body;
+    move(210, 200);
+    await sleep(50);
+    expect(cursor().style.scale).toBe("1");
+  });
+
+  it("checks hover again when the page scrolls under the mouse", async () => {
+    document.body.innerHTML = `<a id="link" href="#">link</a>`;
+    mount(<CustomCursor type="one" />);
+    await sleep(50);
+    move(200, 200);
+    await sleep(50);
+    expect(cursor().style.scale).toBe("1");
+
+    document.elementFromPoint = () => document.getElementById("link");
+    window.dispatchEvent(new Event("scroll"));
+    await sleep(50);
+    expect(cursor().style.scale).toBe("1.9");
+  });
+
+  it("hides when the mouse leaves the window", async () => {
+    mount(<CustomCursor type="one" />);
+    await sleep(50);
+    move(200, 200);
+    await sleep(50);
+    expect(cursor().style.opacity).toBe("1");
+
+    document.documentElement.dispatchEvent(new MouseEvent("mouseleave"));
+    await sleep(50);
+    expect(cursor().style.opacity).toBe("0");
+
+    // comes back on the other side, should be there right away instead of sliding over
+    move(600, 400);
+    await sleep(50);
+    expect(cursor().style.opacity).toBe("1");
+    expect(pos(cursor())).toEqual({ x: 600, y: 400 });
+  });
+
+  it("same speed at 60 and 120hz", () => {
+    const at60 = 1 - (1 - ease(0.3, 16.67)) ** 2;
+    const at120 = 1 - (1 - ease(0.3, 8.335)) ** 4;
+    expect(at120).toBeCloseTo(at60, 3);
   });
 
   it("stays visible while moving with a high delay", async () => {
@@ -80,10 +172,12 @@ describe("cursor four", () => {
       await sleep(16);
     }
     move(400, 340);
+    await sleep(50);
+    // tilting while it moves
+    expect(Math.abs(parseFloat(cursor().style.rotate))).toBeGreaterThan(1);
     await sleep(800);
 
-    const tilt = Number((cursor().style.transform.match(/rotate\(([-\d.e]+)deg\)/) || [, "0"])[1]);
-    expect(Math.abs(tilt)).toBeLessThan(0.5);
+    expect(Math.abs(parseFloat(cursor().style.rotate))).toBeLessThan(0.5);
   });
 });
 
@@ -135,6 +229,23 @@ describe("cursor five", () => {
     hover(link, document.body);
     await sleep(450);
     expect(img()).toBeNull();
+  });
+
+  it("first image shows at the cursor instead of flying in", async () => {
+    vi.stubGlobal("Image", FakeImage);
+    mount(<CustomCursor type="five" showImages />);
+    await sleep(100);
+    move(300, 250);
+    await sleep(100);
+
+    const link = document.createElement("a");
+    link.setAttribute("data-cursor-image", "/cat.jpg");
+    document.body.appendChild(link);
+    hover(document.body, link);
+    await sleep(150);
+
+    const img = document.querySelector("img")!;
+    expect(pos(img)).toEqual({ x: 300, y: 250 });
   });
 });
 

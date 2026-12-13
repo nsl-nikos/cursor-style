@@ -49,7 +49,7 @@ describe("package", () => {
 });
 
 // the same app compiled with every typescript module setting people use
-const app = `import { CustomCursor } from "cursor-style";
+const app = `import { CustomCursor, type CustomCursorProps } from "cursor-style";
 
 export const a = <CustomCursor type="one" size={5} clickEffect="pulse" />;
 export const b = <CustomCursor type="six" baseSize={2} morphDuration={25} />;
@@ -57,6 +57,9 @@ export const b = <CustomCursor type="six" baseSize={2} morphDuration={25} />;
 export const c = <CustomCursor type="one" sizeDot={2} />;
 // @ts-expect-error the types have to be real, not any
 export const d: number = CustomCursor;
+// props type for wrapping the cursor
+export const e = (props: CustomCursorProps) => <CustomCursor {...props} />;
+export const f: CustomCursorProps = { type: "two", sizeDot: 1 };
 `;
 
 const setups = {

@@ -16,16 +16,17 @@ Started as a personal need for a custom cursor. Now it features six unique types
 </div>
 
 
-## What's New in v1.5.2
+## What's New in v1.6.0
 
-- React 19 support
-- Fixed crash when switching cursor type
-- Fixed clicks not working with the magnet effect
-- Fixed cursor six and four (morphing over icons, stuck tilt)
-- Cursor five images now work on new pages and content added later
-- Cursor no longer disappears on high delay values
-- No re-renders while the mouse is idle
-- Removed leftover console log + fixed require() imports
+- Cursor moves without re-rendering react, everything runs in one animation loop
+- About 3x less JS while the mouse moves, nothing runs while it is idle
+- Same speed on 120hz+ screens
+- Hover scale works on icons and text inside links and buttons
+- Hover and magnet update while scrolling
+- Cursor hides when the mouse leaves the window
+- Fixed cursor two going under modals
+- Fixed cursor five image flying in from the corner the first time
+- `CustomCursorProps` type exported
 
 
 ## Installation

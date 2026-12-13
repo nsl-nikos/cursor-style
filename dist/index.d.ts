@@ -180,6 +180,8 @@ interface CursorSixProps extends BaseCursorProps {
     morphDuration?: MorphDurationRange;
 }
 type CustomCursorProps = CursorOneProps | CursorTwoProps | CursorThreeProps | CursorFourProps | CursorFiveProps | CursorSixProps;
+
 declare const CustomCursor: React.FC<CustomCursorProps>;
 
 export { CustomCursor };
+export type { CustomCursorProps };

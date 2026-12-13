@@ -124,15 +124,17 @@ export const useClickEffect = (
   clickEffectColor?: string,
   clickEffectSize?: number,
   clickEffectDuration?: number,
-  overridePosition?: { x: number; y: number }
+  // a function so the listener isnt re-added every frame
+  getPosition?: () => { x: number; y: number } | undefined
 ) => {
   React.useEffect(() => {
     if (!clickEffect) return;
     
     const handler = (e: MouseEvent) => {
-      const x = overridePosition?.x ?? e.clientX;
-      const y = overridePosition?.y ?? e.clientY;
-      
+      const position = getPosition?.();
+      const x = position?.x ?? e.clientX;
+      const y = position?.y ?? e.clientY;
+
       createClickEffect(
         x,
         y,
@@ -145,5 +147,5 @@ export const useClickEffect = (
     
     window.addEventListener("click", handler);
     return () => window.removeEventListener("click", handler);
-  }, [clickEffect, clickEffectColor, clickEffectSize, clickEffectDuration, overridePosition]);
+  }, [clickEffect, clickEffectColor, clickEffectSize, clickEffectDuration, getPosition]);
 };

@@ -33,7 +33,9 @@ export default [
       commonjs({
         include: /node_modules/, // Convert CommonJS modules in node_modules to ES6
       }),
-      typescript({ tsconfig: "./tsconfig.json", inlineSources: true }), // src isnt published, so the sourcemaps carry the code
+      // src isnt published, so the sourcemaps carry the code
+      // d.ts files come from rollup-plugin-dts below, not from here
+      typescript({ tsconfig: "./tsconfig.json", inlineSources: true, declaration: false, declarationDir: undefined, emitDeclarationOnly: false }),
       terser({ compress: { directives: false } }), // keep "use client"
     ],
   },
