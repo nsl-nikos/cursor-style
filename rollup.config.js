@@ -16,11 +16,13 @@ export default [
         file: packageJson.main, // CommonJS version
         format: "cjs",
         sourcemap: true,
+        banner: '"use client";', // for next.js app router
       },
       {
         file: packageJson.module, // ES module version
         format: "esm",
         sourcemap: true,
+        banner: '"use client";',
       },
     ],
     plugins: [
@@ -32,12 +34,15 @@ export default [
         include: /node_modules/, // Convert CommonJS modules in node_modules to ES6
       }),
       typescript({ tsconfig: "./tsconfig.json" }),
-      terser(),
+      terser({ compress: { directives: false } }), // keep "use client"
     ],
   },
   {
     input: "src/index.ts",
-    output: [{ file: "dist/index.d.ts", format: "esm" }],
+    output: [
+      { file: "dist/index.d.ts", format: "esm" },
+      { file: "dist/index.d.cts", format: "esm" }, // types for require()
+    ],
     plugins: [dts.default()],
   },
 ];

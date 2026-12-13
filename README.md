@@ -15,10 +15,15 @@ Started as a personal need for a custom cursor. Now it features six unique types
 </div>
 
 
-## What's New in v1.5.1
+## What's New in v1.5.2
 
-- Optimized default values for all cursor types
-- Better models straight out of the box 
+- React 19 support
+- Fixed crash when switching cursor type
+- Fixed clicks not working with the magnet effect
+- Fixed cursor six and four (morphing over icons, stuck tilt)
+- Cursor no longer disappears on high delay values
+- No re-renders while the mouse is idle
+- Removed leftover console log + fixed require() imports
 
 
 ## Installation
@@ -37,7 +42,7 @@ import { CustomCursor } from "cursor-style";
 function App() {
   return (
     <div>
-      <CustomCursor type="one" size={35} bgColor="white" clickEffect="pulse" />
+      <CustomCursor type="one" size={5} bgColor="white" clickEffect="pulse" />
       {/* Your content here */}
     </div>
   );
@@ -65,12 +70,12 @@ The library includes six different cursor types:
 
 **Basic Cursor**
 ```tsx
-<CustomCursor type="one" size={35} bgColor="white" />
+<CustomCursor type="one" size={5} bgColor="white" />
 ```
 
 **Dot + Outline**
 ```tsx
-<CustomCursor type="two" sizeDot={10} sizeOutline={45} delay={15} />
+<CustomCursor type="two" sizeDot={1} sizeOutline={4} delay={15} />
 ```
 
 **Image Hover**
@@ -88,7 +93,7 @@ The library includes six different cursor types:
 
 ## Features
 
-Click effects, magnetic attraction, image previews, mix blend modes, full TypeScript support with discriminated unions. See full [documentation](https://cursor-style.info) for API reference, advanced techniques, and performance optimization.
+Click effects, magnetic attraction, image previews, mix blend modes, full TypeScript support with discriminated unions. See full [documentation](https://cursor-style.xyz) for API reference, advanced techniques, and performance optimization.
 
 ---
 
@@ -97,28 +102,28 @@ Click effects, magnetic attraction, image previews, mix blend modes, full TypeSc
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `type` | `"one"` \| `"two"` \| `"three"` \| `"four"` \| `"five"` \| `"six"` | Required | Cursor variant |
-| `size` | `0-100` | `35` | Base size (×10 internally) |
-| `delay` | `0-50` | `0` | Movement delay (ms) |
-| `scaleOnHover` | `-10 to 10` | `0` | Scale on hover |
+| `size` | `0-100` | per type | Base size (×10 internally) |
+| `delay` | `0-50` | per type | Movement delay |
+| `scaleOnHover` | `-10 to 10` | per type | Scale on hover |
 | `clickEffect` | `"pulse"` \| `"ripple"` \| `"fade"` | - | Click animation |
 | `clickEffectColor` | `string` | `"white"` | Click effect color |
-| `clickEffectSize` | `0-100` | `1.5` | Click effect size |
-| `clickEffectDuration` | `0-100` | `30` | Click duration (ms) |
+| `clickEffectSize` | `0-100` | `1.5` | Click effect size (×10 internally) |
+| `clickEffectDuration` | `0-100` | `30` | Click duration (×10 internally) |
 | `magnetEffect` | `boolean` | `false` | Magnetic attraction |
 | `magnetStrength` | `0-50` | `2` | Magnet strength |
-| `magnetRange` | `0-50` | `10` | Magnet range (px) |
+| `magnetRange` | `0-50` | `10` | Magnet range (×10 internally) |
 | `magnetClassName` | `string` | `"cursor-magnet"` | Target class |
 | `magnetType` | `"attract"` \| `"repel"` | `"attract"` | Magnet behavior |
 | `useMixBlendDifference` | `boolean` | `true` | Blend mode |
 | `overrideOpacity` | `0-1` | - | Custom opacity |
 
-Each cursor type has specific props. See [documentation](https://cursor-style.info) for complete API reference.
+Each cursor type has specific props. See [documentation](https://cursor-style.xyz) for complete API reference.
 
 ---
 
 <div align="center">
 
-**[Documentation](https://cursor-style.info)** • **[GitHub](https://github.com/nsl-nikos/cursor-style)** • **[NPM](https://www.npmjs.com/package/cursor-style)**
+**[Documentation](https://cursor-style.xyz)** • **[GitHub](https://github.com/nsl-nikos/cursor-style)** • **[NPM](https://www.npmjs.com/package/cursor-style)**
 
 MIT © [nsl-nikos](https://github.com/nsl-nikos)
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import * as React from 'react';
 
 type ScaleOnHoverRange = -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 type DelayRange = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50;
@@ -17,9 +17,9 @@ type ClickEffectSizeRange = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
 interface BaseCursorProps {
     /**
-     * Cursor smoothing delay in milliseconds (range: 0-50)
+     * Cursor smoothing delay (range: 0-50)
      * Higher values create more lag/trailing effect
-     * @default 0 (9 for cursor type "five")
+     * @default varies by type (one 30, two 40, three 35, four 20, five 30, six 25)
      */
     delay?: DelayRange;
     useMixBlendDifference?: boolean;
@@ -28,13 +28,13 @@ interface BaseCursorProps {
      * - Negative values (e.g., -5) shrink the cursor
      * - Positive values (e.g., 5) enlarge the cursor
      * - 0 means no scale change on hover
-     * @default 0
+     * @default varies by type (one 1, two 0.5, four 1, others 0)
      */
     scaleOnHover?: ScaleOnHoverRange;
     /**
      * Base cursor size (range: 0-100)
-     * Note: Value is multiplied by 10 internally (e.g., 35 becomes 350px)
-     * @default 35 (varies by cursor type)
+     * Note: Value is multiplied by 10 internally (e.g., 5 becomes 50px)
+     * @default varies by type (one 5, three 4, five 3)
      */
     size?: SizeRange;
     clickEffect?: "pulse" | "ripple" | "fade";
@@ -80,14 +80,14 @@ interface CursorTwoProps extends BaseCursorProps {
     type: "two";
     /**
      * Dot cursor size (range: 0-100)
-     * Note: Value is multiplied by 10 internally (e.g., 10 becomes 100px)
-     * @default Uses main size prop value
+     * Note: Value is multiplied by 10 internally (e.g., 1 becomes 10px)
+     * @default 1
      */
     sizeDot?: SizeRange;
     /**
      * Outline cursor size (range: 0-100)
-     * Note: Value is multiplied by 10 internally (e.g., 45 becomes 450px)
-     * @default 4.5x the main size prop
+     * Note: Value is multiplied by 10 internally (e.g., 4 becomes 40px)
+     * @default 4
      */
     sizeOutline?: SizeRange;
     bgColorDot?: string;
@@ -114,7 +114,7 @@ interface CursorFourProps extends BaseCursorProps {
     tiltEffect?: boolean;
     /**
      * Tilt effect intensity as percentage (range: 0-100)
-     * @default 15
+     * @default 20
      */
     tiltIntensity?: TiltIntensityRange;
     hoverTransform?: boolean;

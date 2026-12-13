@@ -1,8 +1,8 @@
 {
   "name": "cursor-style",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Multiple prebuilt cursor styles to choose from",
-  "main": "dist/cjs/index.js",
+  "main": "dist/cjs/index.cjs",
   "files": [
     "dist",
     "README.md"
@@ -11,15 +11,20 @@
     "type": "git",
     "url": "https://github.com/nsl-nikos/cursor-style"
   },
-  "homepage": "https://cursor-style.info",
+  "homepage": "https://cursor-style.xyz",
   "module": "dist/esm/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
   "exports": {
     ".": {
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js",
-      "types": "./dist/index.d.ts"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/cjs/index.cjs"
+      }
     }
   },
   "scripts": {
@@ -47,11 +52,7 @@
     "webdev"
   ],
   "author": "Nikos",
-  "license": "ISC",
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
+  "license": "MIT",
   "devDependencies": {
     "@rollup/plugin-commonjs": "^25.0.7",
     "@rollup/plugin-node-resolve": "^15.2.3",
@@ -59,6 +60,8 @@
     "@rollup/plugin-typescript": "^11.1.6",
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
     "rollup": "^4.9.6",
     "rollup-plugin-dts": "^6.1.0",
     "rollup-plugin-peer-deps-external": "^2.2.4",
@@ -66,7 +69,7 @@
     "typescript": "^5.3.3"
   },
   "peerDependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react": ">=18",
+    "react-dom": ">=18"
   }
 }

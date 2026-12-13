@@ -1,4 +1,4 @@
-import React from "react";
+import * as React from "react";
 import { useCursorDelay } from "./features/useCursorDelay";
 import { useHoverDetection } from "./features/hoverContext";
 import { useClickEffect } from "./features/click-effect/clickEffect";
@@ -22,9 +22,9 @@ import type {
 
 interface BaseCursorProps {
   /**
-   * Cursor smoothing delay in milliseconds (range: 0-50)
+   * Cursor smoothing delay (range: 0-50)
    * Higher values create more lag/trailing effect
-   * @default 0 (9 for cursor type "five")
+   * @default varies by type (one 30, two 40, three 35, four 20, five 30, six 25)
    */
   delay?: DelayRange;
   useMixBlendDifference?: boolean;
@@ -33,13 +33,13 @@ interface BaseCursorProps {
    * - Negative values (e.g., -5) shrink the cursor
    * - Positive values (e.g., 5) enlarge the cursor
    * - 0 means no scale change on hover
-   * @default 0
+   * @default varies by type (one 1, two 0.5, four 1, others 0)
    */
   scaleOnHover?: ScaleOnHoverRange;
   /**
    * Base cursor size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 35 becomes 350px)
-   * @default 35 (varies by cursor type)
+   * Note: Value is multiplied by 10 internally (e.g., 5 becomes 50px)
+   * @default varies by type (one 5, three 4, five 3)
    */
   size?: SizeRange;
   clickEffect?: "pulse" | "ripple" | "fade";
@@ -87,14 +87,14 @@ interface CursorTwoProps extends BaseCursorProps {
   type: "two";
   /**
    * Dot cursor size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 10 becomes 100px)
-   * @default Uses main size prop value
+   * Note: Value is multiplied by 10 internally (e.g., 1 becomes 10px)
+   * @default 1
    */
   sizeDot?: SizeRange;
   /**
    * Outline cursor size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 45 becomes 450px)
-   * @default 4.5x the main size prop
+   * Note: Value is multiplied by 10 internally (e.g., 4 becomes 40px)
+   * @default 4
    */
   sizeOutline?: SizeRange;
   bgColorDot?: string;
@@ -123,7 +123,7 @@ interface CursorFourProps extends BaseCursorProps {
   tiltEffect?: boolean;
   /**
    * Tilt effect intensity as percentage (range: 0-100)
-   * @default 15
+   * @default 20
    */
   tiltIntensity?: TiltIntensityRange;
   hoverTransform?: boolean;
@@ -206,7 +206,12 @@ const baseCursorStyle: React.CSSProperties = {
 const clamp = (val: number, min: number, max: number, multiplier = 1) =>
   Math.max(min, Math.min(val, max)) * multiplier;
 
-export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
+// key by type so switching type remounts instead of breaking the hooks order
+export const CustomCursor: React.FC<CustomCursorProps> = (props) => (
+  <CursorInner key={props.type} {...props} />
+);
+
+const CursorInner: React.FC<CustomCursorProps> = (props) => {
   const {
     delay = props.type === "five" ? 30 : props.type === "one" ? 30 : props.type === "two" ? 40 : props.type === "three" ? 35 : props.type === "four" ? 20 : props.type === "six" ? 25 : 0,
     useMixBlendDifference = true,
@@ -236,39 +241,9 @@ export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
 
   const { position } = useCursorDelay(clampedDelay, { x: -9999, y: -9999 });
 
-  const [hasMovedOnce, setHasMovedOnce] = React.useState(false);
-  const [currentMousePos, setCurrentMousePos] = React.useState({ x: -9999, y: -9999 });
+  // hidden until the first mouse move (useCursorDelay snaps to it)
+  const hasMovedOnce = position.x !== -9999 || position.y !== -9999;
 
-  // Track real mouse position
-  React.useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setCurrentMousePos({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  // Only show cursor when it's close to actual mouse position
-  React.useEffect(() => {
-    if (position.x === -9999 || position.y === -9999) {
-      setHasMovedOnce(false);
-      return;
-    }
-
-    const distance = Math.sqrt(
-      Math.pow(position.x - currentMousePos.x, 2) +
-      Math.pow(position.y - currentMousePos.y, 2)
-    );
-
-    // Show cursor only when within 50px of actual mouse (very tight threshold)
-    // and hide again if it drifts away
-    if (distance < 50) {
-      setHasMovedOnce(true);
-    } else if (distance > 150) {
-      setHasMovedOnce(false);
-    }
-  }, [position.x, position.y, currentMousePos.x, currentMousePos.y]);
-  
   const magnetOffset = useMagnetEffect(
     position,
     magnetEffect,
@@ -443,13 +418,14 @@ export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
         
         lastPositionRef.current = { x: finalPosition.x, y: finalPosition.y };
       }
-      
-      return () => {
-        if (resetTimeoutRef.current) {
-          clearTimeout(resetTimeoutRef.current);
-        }
-      };
     }, [finalPosition.x, finalPosition.y, tiltEffect]);
+
+    // clear the tilt reset only on unmount, otherwise it never fires while the delay settles
+    React.useEffect(() => () => {
+      if (resetTimeoutRef.current) {
+        clearTimeout(resetTimeoutRef.current);
+      }
+    }, []);
 
     const rotationStyle = rotateAnimation ? {
       animation: "crosshair-rotate 2s linear infinite",
@@ -575,13 +551,14 @@ export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
           return;
         }
 
-        // Check if target matches morphable selector
-        if (!target.matches(morphSelector)) {
+        // closest so icons/text inside a button still morph to the button
+        const morphTarget = target.closest(morphSelector) as HTMLElement | null;
+        if (!morphTarget) {
           return;
         }
 
-        const rect = target.getBoundingClientRect();
-        const computedStyle = window.getComputedStyle(target);
+        const rect = morphTarget.getBoundingClientRect();
+        const computedStyle = window.getComputedStyle(morphTarget);
 
         // Get center position of element
         const centerX = rect.left + rect.width / 2;
@@ -595,8 +572,8 @@ export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
         setIsTransitioningMorph(false);
 
         // Morph to exact element dimensions (no scaling)
-        setMorphedElement(target);
-        morphedElementRef.current = target;
+        setMorphedElement(morphTarget);
+        morphedElementRef.current = morphTarget;
         setMorphStyle({
           width: rect.width,
           height: rect.height,
@@ -610,19 +587,11 @@ export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
       
       const handleMouseOut = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
+        const morphed = morphedElementRef.current;
+        const related = e.relatedTarget as Node | null;
 
-      const rect = target.getBoundingClientRect();
-      console.log('🎯 MORPH:', { 
-        left: rect.left, 
-        top: rect.top, 
-        width: rect.width, 
-        height: rect.height,
-        centerX: rect.left + rect.width / 2,
-        centerY: rect.top + rect.height / 2
-      });
-
-        // Only de-morph if leaving the currently morphed element
-        if (target === morphedElementRef.current && morphedElementRef.current) {
+        // Only de-morph when the mouse actually leaves the morphed element (not just into a child)
+        if (morphed && morphed.contains(target) && !(related && morphed.contains(related))) {
           const mouseEvent = e as MouseEvent;
 
           setMorphedElement(null);
@@ -845,7 +814,8 @@ export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
       if (!showImages || imageSize === 0) return;
 
       const handleMouseEnter = (e: Event) => {
-        const target = e.target as HTMLElement;
+        // currentTarget so child elements dont hide the image
+        const target = e.currentTarget as HTMLElement;
         const imageUrl = target.getAttribute('data-cursor-image');
         if (imageUrl) {
 
@@ -892,7 +862,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = (props) => {
       };
 
       const handleMouseLeave = (e: Event) => {
-        const target = e.target as HTMLElement;
+        const target = e.currentTarget as HTMLElement;
 
         if (debounceTimeoutRef.current) {
           clearTimeout(debounceTimeoutRef.current);

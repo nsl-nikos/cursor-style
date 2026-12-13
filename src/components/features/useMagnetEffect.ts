@@ -1,4 +1,4 @@
-import React from "react";
+import * as React from "react";
 
 
 const createMouseEvent = (type: string, x: number, y: number, relatedTarget?: Element | null) => 
@@ -17,9 +17,13 @@ export const useMagnetEffect = (
   const animationRef = React.useRef<number>();
   const lastHoveredElement = React.useRef<Element | null>(null);
 
+  // latest positions for the rAF loop and click handler, so they dont re-subscribe every frame
+  const latest = React.useRef({ mouse: mousePosition, magnet: magnetPosition });
+  latest.current = { mouse: mousePosition, magnet: magnetPosition };
+
   React.useEffect(() => {
     if (!enabled) {
-      setTargetPosition({ x: 0, y: 0 });
+      setTargetPosition((prev) => (prev.x === 0 && prev.y === 0 ? prev : { x: 0, y: 0 }));
       return;
     }
 
@@ -81,11 +85,12 @@ export const useMagnetEffect = (
     if (!enabled) return;
 
     let animationId: number;
-    
+
     const simulateHover = () => {
-      const isMagnetic = Math.abs(magnetPosition.x) > 5 || Math.abs(magnetPosition.y) > 5;
-      const finalX = isMagnetic ? mousePosition.x + magnetPosition.x : mousePosition.x;
-      const finalY = isMagnetic ? mousePosition.y + magnetPosition.y : mousePosition.y;
+      const { mouse, magnet } = latest.current;
+      const isMagnetic = Math.abs(magnet.x) > 5 || Math.abs(magnet.y) > 5;
+      const finalX = isMagnetic ? mouse.x + magnet.x : mouse.x;
+      const finalY = isMagnetic ? mouse.y + magnet.y : mouse.y;
       const elementBelow = isMagnetic ? document.elementFromPoint(finalX, finalY) : null;
       
       if (lastHoveredElement.current !== elementBelow) {
@@ -107,50 +112,61 @@ export const useMagnetEffect = (
     return () => {
       if (animationId) cancelAnimationFrame(animationId);
       if (lastHoveredElement.current) {
-        lastHoveredElement.current.dispatchEvent(createMouseEvent('mouseout', mousePosition.x, mousePosition.y));
-        lastHoveredElement.current.dispatchEvent(createMouseEvent('mouseleave', mousePosition.x, mousePosition.y));
+        const { mouse } = latest.current;
+        lastHoveredElement.current.dispatchEvent(createMouseEvent('mouseout', mouse.x, mouse.y));
+        lastHoveredElement.current.dispatchEvent(createMouseEvent('mouseleave', mouse.x, mouse.y));
         lastHoveredElement.current = null;
       }
     };
-  }, [enabled, magnetPosition.x, magnetPosition.y, mousePosition.x, mousePosition.y]);
+  }, [enabled]);
 
- 
+
   React.useEffect(() => {
-    if (!enabled) return;
+    // only attract moves the click, with repel the cursor is pushed off the element
+    if (!enabled || type !== "attract") return;
 
     const handleClick = (e: MouseEvent) => {
-      const finalX = mousePosition.x + magnetPosition.x;
-      const finalY = mousePosition.y + magnetPosition.y;
-      
-   
+      // skip our own synthetic click, otherwise it catches itself forever
+      if (!e.isTrusted) return;
+
+      const { mouse, magnet } = latest.current;
+      const finalX = mouse.x + magnet.x;
+      const finalY = mouse.y + magnet.y;
+
+
       const elementBelow = document.elementFromPoint(finalX, finalY);
-      
-      if (elementBelow && (Math.abs(magnetPosition.x) > 5 || Math.abs(magnetPosition.y) > 5)) {
+
+      if (elementBelow && (Math.abs(magnet.x) > 5 || Math.abs(magnet.y) > 5)) {
         e.preventDefault();
         e.stopPropagation();
-        
-     
+
+
         const syntheticEvent = new MouseEvent('click', {
           bubbles: true,
           cancelable: true,
           clientX: finalX,
           clientY: finalY,
-          screenX: e.screenX + magnetPosition.x,
-          screenY: e.screenY + magnetPosition.y
+          screenX: e.screenX + magnet.x,
+          screenY: e.screenY + magnet.y
         });
         elementBelow.dispatchEvent(syntheticEvent);
       }
     };
 
     document.addEventListener('click', handleClick, true);
-    
+
     return () => {
       document.removeEventListener('click', handleClick, true);
     };
-  }, [enabled, magnetPosition.x, magnetPosition.y, mousePosition.x, mousePosition.y]);
+  }, [enabled, type]);
 
- 
+
   React.useEffect(() => {
+    if (!enabled) {
+      setMagnetPosition((prev) => (prev.x === 0 && prev.y === 0 ? prev : { x: 0, y: 0 }));
+      return;
+    }
+
     const animate = () => {
       setMagnetPosition(current => {
         const deltaX = targetPosition.x - current.x;
@@ -181,7 +197,7 @@ export const useMagnetEffect = (
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [targetPosition.x, targetPosition.y, mousePosition.x, mousePosition.y, enabled]);
+  }, [targetPosition.x, targetPosition.y, enabled]);
 
   return magnetPosition;
 };
