@@ -9,7 +9,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/nsl-nikos/cursor-style"
+    "url": "git+https://github.com/nsl-nikos/cursor-style.git"
   },
   "homepage": "https://cursor-style.xyz",
   "module": "dist/esm/index.js",
