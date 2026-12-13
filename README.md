@@ -21,6 +21,7 @@ Started as a personal need for a custom cursor. Now it features six unique types
 - Fixed crash when switching cursor type
 - Fixed clicks not working with the magnet effect
 - Fixed cursor six and four (morphing over icons, stuck tilt)
+- Cursor five images now work on new pages and content added later
 - Cursor no longer disappears on high delay values
 - No re-renders while the mouse is idle
 - Removed leftover console log + fixed require() imports

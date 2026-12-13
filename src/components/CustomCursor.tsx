@@ -705,6 +705,7 @@ const CursorInner: React.FC<CustomCursorProps> = (props) => {
     const imageRef = React.useRef<HTMLImageElement>(null);
     const exitTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
     const debounceTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const activeImageElRef = React.useRef<HTMLElement | null>(null);
     const imageAnimationRef = React.useRef<number | null>(null);
 
 
@@ -813,9 +814,7 @@ const CursorInner: React.FC<CustomCursorProps> = (props) => {
     React.useEffect(() => {
       if (!showImages || imageSize === 0) return;
 
-      const handleMouseEnter = (e: Event) => {
-        // currentTarget so child elements dont hide the image
-        const target = e.currentTarget as HTMLElement;
+      const handleMouseEnter = (target: HTMLElement) => {
         const imageUrl = target.getAttribute('data-cursor-image');
         if (imageUrl) {
 
@@ -861,9 +860,7 @@ const CursorInner: React.FC<CustomCursorProps> = (props) => {
         }
       };
 
-      const handleMouseLeave = (e: Event) => {
-        const target = e.currentTarget as HTMLElement;
-
+      const handleMouseLeave = (target: HTMLElement) => {
         if (debounceTimeoutRef.current) {
           clearTimeout(debounceTimeoutRef.current);
           debounceTimeoutRef.current = null;
@@ -891,21 +888,33 @@ const CursorInner: React.FC<CustomCursorProps> = (props) => {
         }, 50);
       };
 
-      const elements = document.querySelectorAll('[data-cursor-image]');
-      elements.forEach(el => {
-        el.addEventListener('mouseenter', handleMouseEnter);
-        el.addEventListener('mouseleave', handleMouseLeave);
-        el.addEventListener('mouseover', handleMouseEnter);
-        el.addEventListener('mouseout', handleMouseLeave);
-      });
+      // listen on document so elements added later (other pages, lazy content) still work
+      // ref so it survives the effect re-running after an image preloads
+      const handleOver = (e: MouseEvent) => {
+        // closest so child elements dont hide the image
+        const el = (e.target as Element | null)?.closest?.('[data-cursor-image]') as HTMLElement | null;
+        const active = activeImageElRef.current;
+        if (!el || el === active) return;
+        if (active) handleMouseLeave(active);
+        activeImageElRef.current = el;
+        handleMouseEnter(el);
+      };
+
+      const handleOut = (e: MouseEvent) => {
+        const active = activeImageElRef.current;
+        if (!active) return;
+        const related = e.relatedTarget as Node | null;
+        if (related && active.contains(related)) return;
+        activeImageElRef.current = null;
+        handleMouseLeave(active);
+      };
+
+      document.addEventListener('mouseover', handleOver);
+      document.addEventListener('mouseout', handleOut);
 
       return () => {
-        elements.forEach(el => {
-          el.removeEventListener('mouseenter', handleMouseEnter);
-          el.removeEventListener('mouseleave', handleMouseLeave);
-          el.removeEventListener('mouseover', handleMouseEnter);
-          el.removeEventListener('mouseout', handleMouseLeave);
-        });
+        document.removeEventListener('mouseover', handleOver);
+        document.removeEventListener('mouseout', handleOut);
 
 
         if (exitTimeoutRef.current) {
