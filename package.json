@@ -1,6 +1,6 @@
 {
   "name": "cursor-style",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "Multiple prebuilt cursor styles to choose from",
   "main": "dist/cjs/index.cjs",
   "files": [

@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { CursorSixProps } from "../../types/props";
-import { useCursor, baseCursorStyle, clamp, hoverScale, place } from "../features/useCursor";
+import { useCursor, baseCursorStyle, place } from "../features/useCursor";
 
 const morphSelector = "button, a, input, textarea, select, [role='button'], [tabindex]:not([tabindex='-1']), .hoverable, [data-cursor-hover]";
 const morphEasing = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
@@ -8,16 +8,16 @@ const demorphEasing = "cubic-bezier(0.33, 1, 0.68, 1)"; // Bounce easing for de-
 
 export const CursorSix = (props: CursorSixProps) => {
   const {
-    baseSize: rawBaseSize = 2,
+    baseSize: rawBaseSize = 20,
     bgColor = "white",
-    morphDuration: rawMorphDuration = 20,
+    morphDuration: rawMorphDuration = 200,
     useMixBlendDifference = true,
-    scaleOnHover = 0,
+    scaleOnHover = 1,
   } = props;
 
-  const baseSize = clamp(rawBaseSize, 0, 100, 10);
-  const morphDuration = clamp(rawMorphDuration, 0, 100, 10);
-  const scale = hoverScale(scaleOnHover);
+  const baseSize = Math.max(0, rawBaseSize);
+  const morphDuration = Math.max(0, rawMorphDuration);
+  const scale = Math.max(0, scaleOnHover);
   const ref = React.useRef<HTMLDivElement>(null);
 
   // the element the cursor wraps around, null when its a circle

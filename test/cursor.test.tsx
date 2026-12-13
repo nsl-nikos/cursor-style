@@ -141,6 +141,51 @@ describe("all types", () => {
     expect(pos(cursor())).toEqual({ x: 600, y: 400 });
   });
 
+  it("scaleOnHover is a plain multiplier and size is px", async () => {
+    document.body.innerHTML = `<a id="link" href="#">link</a>`;
+    mount(<CustomCursor type="one" size={24} scaleOnHover={1.5} />);
+    await sleep(50);
+    document.elementFromPoint = () => document.getElementById("link");
+    move(200, 200);
+    await sleep(50);
+    expect(cursor().style.width).toBe("24px");
+    expect(cursor().style.scale).toBe("1.5");
+  });
+
+  it("no cursor after a tap on a touch screen", async () => {
+    mount(<CustomCursor type="one" />);
+    await sleep(50);
+    // a tap fires touchstart and then a fake mousemove
+    window.dispatchEvent(new Event("touchstart"));
+    move(200, 200);
+    await sleep(50);
+    expect(cursor().style.opacity).toBe("0");
+
+    // a real mouse later still shows it
+    await sleep(1000);
+    move(220, 200);
+    await sleep(50);
+    expect(cursor().style.opacity).toBe("1");
+  });
+
+  it("warns once when a value looks like 1.x", async () => {
+    const warns = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mount(<CustomCursor type="one" size={50} clickEffectDuration={300} scaleOnHover={2} />);
+    await sleep(50);
+    expect(warns).not.toHaveBeenCalled();
+    cleanup();
+
+    mount(<CustomCursor type="one" size={5} />);
+    await sleep(50);
+    expect(warns).toHaveBeenCalledTimes(1);
+    expect(warns.mock.calls[0][0]).toContain("size is in px since 2.0 (got 5, the 1.x 5 is 50 now)");
+    cleanup();
+
+    mount(<CustomCursor type="one" size={5} />);
+    await sleep(50);
+    expect(warns).toHaveBeenCalledTimes(1);
+  });
+
   it("same speed at 60 and 120hz", () => {
     const at60 = 1 - (1 - ease(0.3, 16.67)) ** 2;
     const at120 = 1 - (1 - ease(0.3, 8.335)) ** 4;
@@ -179,6 +224,15 @@ describe("cursor four", () => {
 
     expect(Math.abs(parseFloat(cursor().style.rotate))).toBeLessThan(0.5);
   });
+
+  it("doesnt tilt when it first shows up", async () => {
+    mount(<CustomCursor type="four" />);
+    await sleep(200);
+    move(600, 400);
+    await sleep(50);
+    expect(pos(cursor())).toEqual({ x: 600, y: 400 });
+    expect(Math.abs(parseFloat(cursor().style.rotate))).toBeLessThan(0.5);
+  });
 });
 
 describe("cursor five", () => {
@@ -197,7 +251,7 @@ describe("cursor five", () => {
 
   it("shows images on elements added after the cursor", async () => {
     vi.stubGlobal("Image", FakeImage);
-    mount(<CustomCursor type="five" showImages imageSize={30} imageFadeDuration={30} />);
+    mount(<CustomCursor type="five" showImages imageSize={300} imageFadeDuration={300} />);
     await sleep(100);
     move(200, 200);
     await sleep(50);
@@ -219,7 +273,7 @@ describe("cursor five", () => {
     expect(img()).not.toBeNull();
 
     hover(link, document.body);
-    await sleep(450); // imageFadeDuration 30 = 300ms
+    await sleep(450); // fade is 300ms
     expect(img()).toBeNull();
 
     hover(document.body, link);
@@ -291,7 +345,7 @@ describe("magnet", () => {
     mag.addEventListener("mouseover", () => events++);
     mag.addEventListener("mouseleave", () => events++);
 
-    mount(<CustomCursor type="one" delay={0} magnetEffect magnetStrength={5} magnetRange={10} />);
+    mount(<CustomCursor type="one" delay={0} magnetEffect magnetStrength={50} magnetRange={100} />);
     await sleep(50);
     move(380, 125);
     await sleep(600);
@@ -312,7 +366,7 @@ describe("magnet", () => {
     mag.addEventListener("click", () => clicks++);
     document.addEventListener("click", count, true);
 
-    mount(<CustomCursor type="one" delay={0} magnetEffect magnetStrength={5} magnetRange={10} />);
+    mount(<CustomCursor type="one" delay={0} magnetEffect magnetStrength={50} magnetRange={100} />);
     await sleep(50);
     move(380, 125);
     await sleep(600);

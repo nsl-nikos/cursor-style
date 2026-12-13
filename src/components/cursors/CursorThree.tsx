@@ -1,11 +1,11 @@
 import * as React from "react";
 import type { CursorThreeProps } from "../../types/props";
-import { useCursor, baseCursorStyle, clamp, hoverScale, place } from "../features/useCursor";
+import { useCursor, baseCursorStyle, place } from "../features/useCursor";
 
 export const CursorThree = (props: CursorThreeProps) => {
-  const { size: rawSize = 4, bgColor = "white", useMixBlendDifference = true, scaleOnHover = 0 } = props;
-  const size = clamp(rawSize, 0, 100, 10);
-  const scale = hoverScale(scaleOnHover);
+  const { size: rawSize = 40, bgColor = "white", useMixBlendDifference = true, scaleOnHover = 1 } = props;
+  const size = Math.max(0, rawSize);
+  const scale = Math.max(0, scaleOnHover);
   const ref = React.useRef<HTMLDivElement>(null);
 
   const opacity = useCursor(props, 35, (f) => {

@@ -1,19 +1,19 @@
 import * as React from "react";
 import type { CursorTwoProps } from "../../types/props";
-import { useCursor, baseCursorStyle, clamp, hoverScale, place } from "../features/useCursor";
+import { useCursor, baseCursorStyle, place } from "../features/useCursor";
 
 export const CursorTwo = (props: CursorTwoProps) => {
   const {
-    sizeDot: rawSizeDot = 1,
-    sizeOutline: rawSizeOutline = 4,
+    sizeDot: rawSizeDot = 10,
+    sizeOutline: rawSizeOutline = 40,
     bgColorDot = "white",
     bgColorOutline = "white",
     useMixBlendDifference = true,
-    scaleOnHover = 0.5,
+    scaleOnHover = 1.45,
   } = props;
-  const sizeDot = clamp(rawSizeDot, 0, 100, 10);
-  const sizeOutline = clamp(rawSizeOutline, 0, 100, 10);
-  const scale = hoverScale(scaleOnHover);
+  const sizeDot = Math.max(0, rawSizeDot);
+  const sizeOutline = Math.max(0, rawSizeOutline);
+  const scale = Math.max(0, scaleOnHover);
   const mixBlendMode = useMixBlendDifference ? "difference" : "normal";
   const dot = React.useRef<HTMLDivElement>(null);
   const outline = React.useRef<HTMLDivElement>(null);

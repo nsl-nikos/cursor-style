@@ -51,8 +51,11 @@ describe("package", () => {
 // the same app compiled with every typescript module setting people use
 const app = `import { CustomCursor, type CustomCursorProps } from "cursor-style";
 
-export const a = <CustomCursor type="one" size={5} clickEffect="pulse" />;
-export const b = <CustomCursor type="six" baseSize={2} morphDuration={25} />;
+export const a = <CustomCursor type="one" size={50} clickEffect="pulse" />;
+export const b = <CustomCursor type="six" baseSize={20} morphDuration={250} />;
+// any number works, not just a fixed list
+const size: number = 42.5;
+export const g = <CustomCursor type="three" size={size} scaleOnHover={1.25} />;
 // @ts-expect-error sizeDot is only for type two
 export const c = <CustomCursor type="one" sizeDot={2} />;
 // @ts-expect-error the types have to be real, not any

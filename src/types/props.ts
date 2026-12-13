@@ -1,72 +1,59 @@
 // props for every cursor type
-
-import type {
-  ScaleOnHoverRange,
-  DelayRange,
-  SizeRange,
-  LineThicknessRange,
-  LineLengthRange,
-  TiltIntensityRange,
-  ImageSizeRange,
-  ImageFadeDurationRange,
-  BaseSizeRange,
-  MorphDurationRange,
-  MagnetRangeValue,
-  MagnetStrengthValue,
-  ClickEffectDurationRange,
-  ClickEffectSizeRange,
-} from "./ranges";
+// since 2.0 sizes are in px, durations in ms and scales are plain multipliers
 
 export interface BaseCursorProps {
   /**
-   * Cursor smoothing delay (range: 0-50)
-   * Higher values create more lag/trailing effect
+   * How much the cursor trails behind the mouse (0-50)
+   * 0 follows the mouse exactly, 50 is the slowest
    * @default varies by type (one 30, two 40, three 35, four 20, five 30, six 25)
    */
-  delay?: DelayRange;
+  delay?: number;
+  /**
+   * Blend the cursor with the page so it stays visible on light and dark backgrounds
+   * @default true
+   */
   useMixBlendDifference?: boolean;
   /**
-   * Scale multiplier applied when hovering over elements (range: -10 to +10)
-   * - Negative values (e.g., -5) shrink the cursor
-   * - Positive values (e.g., 5) enlarge the cursor
-   * - 0 means no scale change on hover
-   * @default varies by type (one 1, two 0.5, four 1, others 0)
+   * Scale when hovering links, buttons and inputs (1 = no change, 0.5 = half, 2 = double)
+   * @default varies by type (one 1.9, two 1.45, four 1.9, others 1)
    */
-  scaleOnHover?: ScaleOnHoverRange;
+  scaleOnHover?: number;
   /**
-   * Base cursor size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 5 becomes 50px)
-   * @default varies by type (one 5, three 4, five 3)
+   * Cursor size in px
+   * @default varies by type (one 50, three 40, five 30)
    */
-  size?: SizeRange;
+  size?: number;
   clickEffect?: "pulse" | "ripple" | "fade";
+  /** @default "white" */
   clickEffectColor?: string;
   /**
-   * Click effect size multiplier (range: 0-100)
-   * Note: Value is multiplied by 10 internally
-   * @default 1.5
-   */
-  clickEffectSize?: ClickEffectSizeRange;
-  /**
-   * Click effect animation duration (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 30 becomes 300ms)
+   * Click effect size in px
    * @default 30
    */
-  clickEffectDuration?: ClickEffectDurationRange;
+  clickEffectSize?: number;
+  /**
+   * Click effect duration in ms
+   * @default 300
+   */
+  clickEffectDuration?: number;
+  /**
+   * Pull the cursor towards elements with the magnet class
+   * @default false
+   */
   magnetEffect?: boolean;
   /**
-   * Magnet effect strength (range: 0-50)
-   * Note: Value is multiplied by 10 internally
-   * @default 2
+   * How hard the magnet pulls, roughly in px (capped at 60)
+   * @default 20
    */
-  magnetStrength?: MagnetStrengthValue;
+  magnetStrength?: number;
   /**
-   * Magnet effect range in pixels (range: 0-50)
-   * Note: Value is multiplied by 10 internally (e.g., 10 becomes 100px)
-   * @default 10
+   * Distance in px where the magnet starts pulling
+   * @default 100
    */
-  magnetRange?: MagnetRangeValue;
+  magnetRange?: number;
+  /** @default "cursor-magnet" */
   magnetClassName?: string;
+  /** @default "attract" */
   magnetType?: "attract" | "repel";
   /**
    * Override the cursor opacity (0-1). When provided, this takes precedence over internal opacity logic.
@@ -77,71 +64,89 @@ export interface BaseCursorProps {
 
 export interface CursorOneProps extends BaseCursorProps {
   type: "one";
+  /** @default "white" */
   bgColor?: string;
 }
 
 export interface CursorTwoProps extends BaseCursorProps {
   type: "two";
   /**
-   * Dot cursor size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 1 becomes 10px)
-   * @default 1
+   * Dot size in px
+   * @default 10
    */
-  sizeDot?: SizeRange;
+  sizeDot?: number;
   /**
-   * Outline cursor size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 4 becomes 40px)
-   * @default 4
+   * Outline size in px
+   * @default 40
    */
-  sizeOutline?: SizeRange;
+  sizeOutline?: number;
+  /** @default "white" */
   bgColorDot?: string;
+  /** @default "white" */
   bgColorOutline?: string;
 }
 
 export interface CursorThreeProps extends BaseCursorProps {
   type: "three";
+  /** @default "white" */
   bgColor?: string;
 }
 
 export interface CursorFourProps extends BaseCursorProps {
   type: "four";
+  /** @default "white" */
   lineColor?: string;
   /**
-   * Crosshair line thickness in pixels (range: 0-50)
+   * Crosshair line thickness in px
    * @default 2
    */
-  lineThickness?: LineThicknessRange;
+  lineThickness?: number;
   /**
-   * Crosshair line length in pixels (range: 0-100)
+   * Crosshair line length in px
    * @default 30
    */
-  lineLength?: LineLengthRange;
+  lineLength?: number;
+  /**
+   * Keep the crosshair spinning
+   * @default false
+   */
   rotateAnimation?: boolean;
+  /**
+   * Tilt towards the direction the mouse moves
+   * @default true
+   */
   tiltEffect?: boolean;
   /**
-   * Tilt effect intensity as percentage (range: 0-100)
+   * Tilt amount in percent (0-100)
    * @default 20
    */
-  tiltIntensity?: TiltIntensityRange;
+  tiltIntensity?: number;
+  /**
+   * Turn into an x when hovering links and buttons
+   * @default true
+   */
   hoverTransform?: boolean;
 }
 
 export interface CursorFiveProps extends BaseCursorProps {
   type: "five";
+  /** @default "white" */
   bgColor?: string;
+  /**
+   * Show the image from data-cursor-image when hovering an element
+   * @default false
+   */
   showImages?: boolean;
   /**
-   * Image preview size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 30 becomes 300px)
-   * @default 30
+   * Image preview size in px
+   * @default 300
    */
-  imageSize?: ImageSizeRange;
+  imageSize?: number;
   /**
-   * Image fade animation duration (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 30 becomes 300ms)
-   * @default 30
+   * Image fade in/out duration in ms
+   * @default 300
    */
-  imageFadeDuration?: ImageFadeDurationRange;
+  imageFadeDuration?: number;
   /**
    * Enable text hover effect on elements with data-cursor-image
    * When enabled, ensures text elements appear above the image preview (higher z-index)
@@ -150,42 +155,36 @@ export interface CursorFiveProps extends BaseCursorProps {
    */
   enableTextHoverEffect?: boolean;
   /**
-   * Delay for image following cursor movement in milliseconds (range: 0-50)
-   * Creates a smooth, floating effect where image lags behind cursor
-   * @default 15
+   * How much the image trails behind the cursor (0-50), same scale as delay
+   * @default 45
    */
-  imageFollowDelay?: DelayRange;
+  imageFollowDelay?: number;
   /**
-   * Horizontal offset of image from cursor position (range: -10 to 10)
-   * Positive values move image to the right, negative to the left
-   * Note: Value is multiplied by 10 internally (e.g., 5 becomes 50px, -2 becomes -20px)
+   * Horizontal image offset from the cursor in px, positive moves it right
    * @default 0
    */
-  imageOffsetX?: ScaleOnHoverRange;
+  imageOffsetX?: number;
   /**
-   * Vertical offset of image from cursor position (range: -10 to 10)
-   * Positive values move image down, negative moves up
-   * Note: Value is multiplied by 10 internally (e.g., 5 becomes 50px, -2 becomes -20px)
+   * Vertical image offset from the cursor in px, positive moves it down
    * @default 0
    */
-  imageOffsetY?: ScaleOnHoverRange;
+  imageOffsetY?: number;
 }
 
 export interface CursorSixProps extends BaseCursorProps {
   type: "six";
   /**
-   * Base cursor size (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 2 becomes 20px)
-   * @default 2
-   */
-  baseSize?: BaseSizeRange;
-  bgColor?: string;
-  /**
-   * Morph animation duration (range: 0-100)
-   * Note: Value is multiplied by 10 internally (e.g., 20 becomes 200ms)
+   * Circle size in px when not morphed
    * @default 20
    */
-  morphDuration?: MorphDurationRange;
+  baseSize?: number;
+  /** @default "white" */
+  bgColor?: string;
+  /**
+   * Morph animation duration in ms
+   * @default 200
+   */
+  morphDuration?: number;
 }
 
 export type CustomCursorProps = CursorOneProps | CursorTwoProps | CursorThreeProps | CursorFourProps | CursorFiveProps | CursorSixProps;

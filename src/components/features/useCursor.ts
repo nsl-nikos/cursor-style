@@ -2,6 +2,7 @@ import * as React from "react";
 import type { BaseCursorProps } from "../../types/props";
 import { getMagnetOffset, dispatchHover } from "./magnet";
 import { useClickEffect } from "./click-effect/clickEffect";
+import { checkProps } from "./checkProps";
 
 export interface CursorFrame {
   // cursor position (delay + magnet)
@@ -11,6 +12,8 @@ export interface CursorFrame {
   mouseX: number;
   mouseY: number;
   hovering: boolean;
+  // the cursor snapped to the mouse this frame (first move, back in the window)
+  jumped: boolean;
   // ms since the last frame
   dt: number;
   now: number;
@@ -21,8 +24,7 @@ export type Draw = (frame: CursorFrame) => boolean | void;
 
 const hoverSelector = "a, button, input, textarea, [role='button'], .hoverable";
 
-export const clamp = (val: number, min: number, max: number, multiplier = 1) =>
-  Math.max(min, Math.min(val, max)) * multiplier;
+export const clamp = (val: number, min: number, max: number) => Math.max(min, Math.min(val, max));
 
 // per frame easing made for 60fps, scaled by the frame time so 120hz screens feel the same
 export const ease = (amount: number, dt: number) => 1 - Math.pow(1 - amount, dt / 16.67);
@@ -33,11 +35,11 @@ export const useCursor = (props: BaseCursorProps, defaultDelay: number, draw: Dr
     delay = defaultDelay,
     clickEffect,
     clickEffectColor = "white",
-    clickEffectSize = 1.5,
-    clickEffectDuration = 30,
+    clickEffectSize = 30,
+    clickEffectDuration = 300,
     magnetEffect = false,
-    magnetStrength = 2,
-    magnetRange = 10,
+    magnetStrength = 20,
+    magnetRange = 100,
     magnetClassName = "cursor-magnet",
     magnetType = "attract",
     overrideOpacity,
@@ -50,6 +52,8 @@ export const useCursor = (props: BaseCursorProps, defaultDelay: number, draw: Dr
     pos: { x: -9999, y: -9999 },
     magnet: { x: 0, y: 0 },
     moved: false,
+    jumped: false,
+    touchedAt: 0,
     hovering: false,
     pulledOver: null as Element | null,
     frame: 0,
@@ -122,7 +126,9 @@ export const useCursor = (props: BaseCursorProps, defaultDelay: number, draw: Dr
         }
       }
 
-      if (draw({ x, y, mouseX: s.mouse.x, mouseY: s.mouse.y, hovering: s.hovering, dt, now })) busy = true;
+      const jumped = s.jumped;
+      s.jumped = false;
+      if (draw({ x, y, mouseX: s.mouse.x, mouseY: s.mouse.y, hovering: s.hovering, jumped, dt, now })) busy = true;
 
       if (busy) s.frame = requestAnimationFrame(tick);
       else s.last = 0;
@@ -133,10 +139,13 @@ export const useCursor = (props: BaseCursorProps, defaultDelay: number, draw: Dr
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      // touch screens fire a fake mousemove on tap, no cursor for those
+      if (Date.now() - s.touchedAt < 1000) return;
       s.mouse = { x: e.clientX, y: e.clientY };
       // snap on the first move (and after coming back in the window) instead of flying in
       if (!s.moved) {
         s.moved = true;
+        s.jumped = true;
         s.pos = { ...s.mouse };
         setVisible(true);
       }
@@ -161,13 +170,20 @@ export const useCursor = (props: BaseCursorProps, defaultDelay: number, draw: Dr
       }
     };
 
+    const handleTouch = () => {
+      s.touchedAt = Date.now();
+      if (s.moved) handleLeave();
+    };
+
     window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("touchstart", handleTouch, { passive: true });
     window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
     document.documentElement.addEventListener("mouseleave", handleLeave);
     loop.wake();
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("touchstart", handleTouch);
       window.removeEventListener("scroll", handleScroll, { capture: true });
       document.documentElement.removeEventListener("mouseleave", handleLeave);
       cancelAnimationFrame(s.frame);
@@ -177,12 +193,18 @@ export const useCursor = (props: BaseCursorProps, defaultDelay: number, draw: Dr
     };
   }, [state, loop]);
 
+  React.useEffect(() => {
+    checkProps(props);
+    // only on mount, once is enough to notice
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // redraw with the new props after every render
   React.useEffect(() => {
     config.current = {
-      alpha: Math.max(0.05, 1 - (clamp(delay, 0, 50) / 50) * 0.95),
+      alpha: delayToEase(delay),
       magnet: magnetEffect
-        ? { strength: clamp(magnetStrength, 0, 50, 10), range: clamp(magnetRange, 0, 50, 10), className: magnetClassName, type: magnetType }
+        ? { strength: Math.max(0, magnetStrength), range: Math.max(0, magnetRange), className: magnetClassName, type: magnetType }
         : null,
       draw,
     };
@@ -235,23 +257,14 @@ export const useCursor = (props: BaseCursorProps, defaultDelay: number, draw: Dr
     return () => document.removeEventListener("click", handleClick, true);
   }, [magnetEffect, magnetType, state]);
 
-  useClickEffect(
-    clickEffect,
-    clickEffectColor,
-    clamp(clickEffectSize, 0, 100, 10),
-    clamp(clickEffectDuration, 0, 100, 10),
-    getPosition
-  );
+  useClickEffect(clickEffect, clickEffectColor, Math.max(0, clickEffectSize), Math.max(0, clickEffectDuration), getPosition);
 
   // override wins, otherwise hidden until the mouse moves
   return overrideOpacity !== undefined ? overrideOpacity : visible ? 1 : 0;
 };
 
-// converts scaleOnHover (-10 to 10) to a scale, negative shrinks
-export const hoverScale = (value: number) => {
-  const v = clamp(value, -10, 10);
-  return v < 0 ? 1 + (v / 10) * 0.9 : 1 + (v / 10) * 9;
-};
+// delay (0-50) to how much of the way it moves each frame, 0 is instant
+export const delayToEase = (delay: number) => Math.max(0.05, 1 - (clamp(delay, 0, 50) / 50) * 0.95);
 
 // center an element on x, y (calc keeps it centered while the size animates)
 export const place = (el: HTMLElement | null, x: number, y: number, scale?: number) => {

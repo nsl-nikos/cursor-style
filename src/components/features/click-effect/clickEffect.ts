@@ -63,7 +63,7 @@ const createClickEffect = (
   y: number,
   effect: ClickEffectType,
   color: string = "white",
-  size: number = 1.5,
+  size: number = 30,
   duration: number = 300
 ) => {
   if (typeof window === "undefined") return;
@@ -71,7 +71,7 @@ const createClickEffect = (
   injectCSS();
   
   const effectElement = document.createElement("div");
-  const effectSize = size * 2;
+  const effectSize = size;
   
   effectElement.className = `cursor-click-effect ${effect}`;
   
@@ -140,7 +140,7 @@ export const useClickEffect = (
         y,
         clickEffect,
         clickEffectColor || "white",
-        clickEffectSize || 1.5,
+        clickEffectSize || 30,
         clickEffectDuration || 300
       );
     };

@@ -1,29 +1,27 @@
 import * as React from "react";
 import type { CursorFiveProps } from "../../types/props";
-import { useCursor, baseCursorStyle, clamp, ease, hoverScale, place } from "../features/useCursor";
+import { useCursor, baseCursorStyle, delayToEase, ease, place } from "../features/useCursor";
 
 export const CursorFive = (props: CursorFiveProps) => {
   const {
-    size: rawSize = 3,
+    size: rawSize = 30,
     bgColor = "white",
     showImages = false,
-    imageSize: rawImageSize = 30,
-    imageFadeDuration: rawImageFadeDuration = 30,
+    imageSize: rawImageSize = 300,
+    imageFadeDuration: rawImageFadeDuration = 300,
     enableTextHoverEffect = false,
-    imageFollowDelay: rawImageFollowDelay = 15,
-    imageOffsetX: rawImageOffsetX = 0,
-    imageOffsetY: rawImageOffsetY = 0,
+    imageFollowDelay = 45,
+    imageOffsetX = 0,
+    imageOffsetY = 0,
     useMixBlendDifference = true,
-    scaleOnHover = 0,
+    scaleOnHover = 1,
   } = props;
 
-  const size = clamp(rawSize, 0, 100, 10);
-  const imageSize = clamp(rawImageSize, 0, 100, 10);
-  const imageFadeDuration = clamp(rawImageFadeDuration, 0, 100, 10);
-  const imageFollowDelay = clamp(rawImageFollowDelay, 0, 50);
-  const imageOffsetX = clamp(rawImageOffsetX, -10, 10, 10);
-  const imageOffsetY = clamp(rawImageOffsetY, -10, 10, 10);
-  const scale = hoverScale(scaleOnHover);
+  const size = Math.max(0, rawSize);
+  const imageSize = Math.max(0, rawImageSize);
+  const imageFadeDuration = Math.max(0, rawImageFadeDuration);
+  const imageEase = delayToEase(imageFollowDelay);
+  const scale = Math.max(0, scaleOnHover);
 
   const [hoveredImage, setHoveredImage] = React.useState<string | null>(null);
   const [imageVisible, setImageVisible] = React.useState(false);
@@ -47,11 +45,11 @@ export const CursorFive = (props: CursorFiveProps) => {
 
     const targetX = f.x + imageOffsetX;
     const targetY = f.y + imageOffsetY;
-    if (Number.isNaN(imagePosition.x) || imageFollowDelay === 0) {
+    if (Number.isNaN(imagePosition.x)) {
       imagePosition.x = targetX;
       imagePosition.y = targetY;
     } else {
-      const k = ease(0.15, f.dt);
+      const k = ease(imageEase, f.dt);
       imagePosition.x += (targetX - imagePosition.x) * k;
       imagePosition.y += (targetY - imagePosition.y) * k;
     }

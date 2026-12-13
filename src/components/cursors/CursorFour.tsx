@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { CursorFourProps } from "../../types/props";
-import { useCursor, baseCursorStyle, clamp, hoverScale, place } from "../features/useCursor";
+import { useCursor, baseCursorStyle, clamp, place } from "../features/useCursor";
 
 export const CursorFour = (props: CursorFourProps) => {
   const {
@@ -12,13 +12,13 @@ export const CursorFour = (props: CursorFourProps) => {
     tiltIntensity: rawTiltIntensity = 20,
     hoverTransform = true,
     useMixBlendDifference = true,
-    scaleOnHover = 1,
+    scaleOnHover = 1.9,
   } = props;
 
-  const lineThickness = clamp(rawLineThickness, 0, 50);
-  const lineLength = clamp(rawLineLength, 0, 100);
+  const lineThickness = Math.max(0, rawLineThickness);
+  const lineLength = Math.max(0, rawLineLength);
   const tiltIntensity = clamp(rawTiltIntensity, 0, 100);
-  const scale = hoverScale(scaleOnHover);
+  const scale = Math.max(0, scaleOnHover);
   const vertical = React.useRef<HTMLDivElement>(null);
   const horizontal = React.useRef<HTMLDivElement>(null);
   const tilt = React.useRef({ angle: 0, x: NaN, y: NaN, movedAt: 0 }).current;
@@ -29,7 +29,8 @@ export const CursorFour = (props: CursorFourProps) => {
     if (tiltEffect) {
       const dx = f.x - tilt.x;
       const dy = f.y - tilt.y;
-      if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
+      // skip jumps (first move, coming back in the window), only real movement tilts
+      if (!f.jumped && (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1)) {
         tilt.angle = Math.atan2(dy, dx) * (180 / Math.PI);
         tilt.movedAt = f.now;
       }
